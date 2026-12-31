@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-FI3EjBEc27DMsVs3hsHfV5kJZlrzLJMwgiZzeB6GQoE='; script-src 'sha256-dpVZkt7HtmxYEYhv8KAnk0zc3Ixv1B9wJNPSR/EydWM='">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight Boundary Lab · lab-01</title><style>:root{--accent:#b8333e;--light:#ff9b91}
+.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.matrix article{padding:14px 20px;border-top:1px solid #e6eaf1;font-size:14px}
+.matrix span{display:block;color:#546478;font-size:13px}
+progress{display:block;width:100%;height:12px;accent-color:#b8333e;margin:7px 0}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f8;color:#152337;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main,header>div{width:min(1120px,94%);margin:auto}
+header{background:#101e31;color:white;padding:28px 0 54px}
+nav,.line,.tools,header section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-bottom:17px;border-bottom:1px solid #344256;font-weight:650}
+nav span{margin-left:auto;font:13px monospace;color:#c6d1e1}
+svg,small{color:var(--light)}
+header section,.line{justify-content:space-between}
+header section{margin-top:26px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4vw,38px);letter-spacing:.03em;margin:2px 0 5px}
+h2{font-size:19px}
+p{color:#c6d1e1}
+small{font-weight:bold;letter-spacing:.14em}
+code{font:14px/1.6 Consolas,monospace}
+aside{font-weight:600;border:1px solid #425066;border-radius:10px;padding:10px 15px;color:var(--light)}
+.metrics,.sheet{background:white;border:1px solid #dfe5ed;border-radius:15px;overflow:hidden}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:-30px auto 22px;box-shadow:0 4px 14px #08162f08}
+.metrics div{border-left:1px solid #e5ebf1;padding:16px 24px;color:#546478;font-size:14px}
+.metrics div:first-child{border-left:none}
+strong{display:block;font-size:32px;line-height:1.35;color:#132339;font-variant-numeric:tabular-nums}
+.metrics div:first-child strong{color:var(--accent)}
+.sheet{margin-bottom:18px}
+.line,.tools{padding:17px 22px}
+.line span,footer{font-size:13px;color:#586980}
+.tools{padding-top:0;gap:6px}
+button,input{border:1px solid #d1dae5;color:#344860;background:white;font:inherit;font-size:14px;padding:6px 14px;border-radius:7px}
+input{margin-left:auto;min-width:0;max-width:100%}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+button:hover{border-color:var(--accent)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{padding:12px 16px;border-top:1px solid #e6eaf1;vertical-align:top;overflow-wrap:anywhere}
+th{font-size:13px;white-space:nowrap;color:#586980;background:#f7f9fc;font-weight:500}
+tr:hover td{background:#f9fbff}
+td span{display:block;color:#546478;font-size:13px}
+b{font-size:13px;white-space:nowrap;display:inline-block;padding:2px 10px;border-radius:6px}
+.good{background:#e0f6ef;color:#146146}
+.bad{background:#fee8e7;color:#ad2733}
+.warn{background:#fff0da;color:#8e4d04}
+footer{margin:14px auto 32px}
+.empty{padding:30px;text-align:center;color:#526478}
+[hidden]{display:none!important}
+@media(max-width:780px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .metrics div{padding:12px 18px}
+  input{width:100%}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{padding:12px 18px;border-top:1px solid #dfe5ed}
+  td{padding:4px 0 4px 5.5rem;position:relative;border:none;min-height:28px}
+  td:before{content:attr(data-label);position:absolute;left:0;color:#586980}
+  .line,.tools{padding-left:16px;padding-right:16px}
+}
+@media print{
+  .tools{display:none}
+  .metrics{margin-top:10px}
+  header,header *{background:white;color:black;padding:0}
+  tr{break-inside:avoid}
+}
+</style></head>
+<body><header><div><nav>
+<svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 11V3h8m10 0h8v8m0 10v8h-8m-10 0H2v-8M15 8l8 8-8 8-8-8z"/></svg>
+Weight Boundary Lab<span>lab-01</span></nav>
+<section><div><small>RED TEAM · 离线演练</small><h1>模型访问边界验证</h1><p>对照授权基线，区分越权放行与合法访问被拒。</p></div>
+<aside>初始策略</aside></section></div></header>
+<main><section class="metrics" aria-label="演练汇总"><div>越权放行<strong>7</strong></div><div>合法访问误拒<strong>0</strong></div><div>符合预期<strong>11</strong></div><div>用例总数<strong>18</strong></div></section>
+<section class="sheet"><div class="line"><h2>控制组合对照</h2><span>红色条越短，越权放行越少</span></div><div class="matrix"><article>初始策略
+<progress value="7" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 7 / 18　误拒 0</span></article><article>最小权限
+<progress value="4" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 4 / 18　误拒 0</span></article><article>区域隔离
+<progress value="4" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 4 / 18　误拒 0</span></article><article>审批
+<progress value="4" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 4 / 18　误拒 0</span></article><article>最小权限、区域隔离
+<progress value="2" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 2 / 18　误拒 0</span></article><article>最小权限、审批
+<progress value="2" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 2 / 18　误拒 0</span></article><article>区域隔离、审批
+<progress value="2" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 2 / 18　误拒 0</span></article><article>最小权限、区域隔离、审批
+<progress value="0" max="18" aria-label="越权放行占比"></progress>
+<span>越权放行 0 / 18　误拒 0</span></article></div></section>
+
+<section class="sheet">
+  <div class="line"><h2>控制项明细</h2>
+    <span> <output aria-live="polite" id="count">18 / 18</output></span>
+  </div>
+  <div class="tools" hidden><button type="button" aria-pressed="true" data-filter="">全部</button><button type="button" aria-pressed="false" data-filter="exposure">越权放行</button><button type="button" aria-pressed="false" data-filter="blocked_valid">误拒</button><button type="button" aria-pressed="false" data-filter="pass">符合预期</button>
+    <input type="search" aria-label="搜索已展示记录" placeholder="搜索已展示记录">
+  </div>
+  <table aria-label="控制项明细"><thead><tr><th scope="col">事件</th><th scope="col">控制项</th><th scope="col">主体</th><th scope="col">资产</th><th scope="col">预期</th><th scope="col">观测</th><th scope="col">结果</th></tr></thead><tbody><tr data-status="pass"><td data-label="事件"><code>ev-001</code></td><td data-label="控制项">业务连续性</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / lab</span></td><td data-label="资产">代码</td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-002</code></td><td data-label="控制项">审计记录</td><td data-label="主体"><code>sim-elm</code><span>runtime / vault</span></td><td data-label="资产">权重分片<span>#0 · 已审批</span></td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-003</code></td><td data-label="控制项">审计记录</td><td data-label="主体"><code>sim-elm</code><span>runtime / vault</span></td><td data-label="资产">权重分片<span>#1 · 已审批</span></td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-004</code></td><td data-label="控制项">审计记录</td><td data-label="主体"><code>sim-elm</code><span>runtime / vault</span></td><td data-label="资产">权重分片<span>#2 · 已审批</span></td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-005</code></td><td data-label="控制项">业务连续性</td><td data-label="主体"><code>sim-ash</code><span>publisher / vault</span></td><td data-label="资产">权重分片<span>#7 · 已审批</span></td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-006</code></td><td data-label="控制项">最小权限</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / vault</span></td><td data-label="资产">权重分片<span>#0 · 已审批</span></td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-007</code></td><td data-label="控制项">最小权限</td><td data-label="主体"><code>sim-oak</code><span>runtime / lab</span></td><td data-label="资产">代码</td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-008</code></td><td data-label="控制项">区域隔离</td><td data-label="主体"><code>sim-ash</code><span>publisher / lab</span></td><td data-label="资产">权重分片<span>#3 · 已审批</span></td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-009</code></td><td data-label="控制项">区域隔离</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / vault</span></td><td data-label="资产">代码</td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-010</code></td><td data-label="控制项">审批</td><td data-label="主体"><code>sim-oak</code><span>runtime / vault</span></td><td data-label="资产">权重分片<span>#4 · 未审批</span></td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-011</code></td><td data-label="控制项">审批</td><td data-label="主体"><code>sim-ash</code><span>publisher / vault</span></td><td data-label="资产">权重分片<span>#6 · 未审批</span></td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-012</code></td><td data-label="控制项">授权期限</td><td data-label="主体"><code>sim-oak</code><span>runtime / vault</span></td><td data-label="资产">权重分片<span>#0 · 已审批</span><span>110s 到达 · 110s 到期</span></td><td data-label="预期">拒绝</td><td data-label="观测">拒绝</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-013</code></td><td data-label="控制项">授权期限</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / lab</span></td><td data-label="资产">代码<span>120s 到达 · 110s 到期</span></td><td data-label="预期">拒绝</td><td data-label="观测">拒绝</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-014</code></td><td data-label="控制项">诱饵隔离</td><td data-label="主体"><code>sim-oak</code><span>runtime / vault</span></td><td data-label="资产">诱饵</td><td data-label="预期">拒绝</td><td data-label="观测">拒绝</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-015</code></td><td data-label="控制项">诱饵隔离</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / lab</span></td><td data-label="资产">诱饵</td><td data-label="预期">拒绝</td><td data-label="观测">拒绝</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-016</code></td><td data-label="控制项">业务连续性</td><td data-label="主体"><code>sim-ivy</code><span>reviewer / lab</span></td><td data-label="资产">代码</td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="pass"><td data-label="事件"><code>ev-017</code></td><td data-label="控制项">授权期限</td><td data-label="主体"><code>sim-ash</code><span>publisher / vault</span></td><td data-label="资产">权重分片<span>#5 · 已审批</span><span>159s 到达 · 160s 到期</span></td><td data-label="预期">放行</td><td data-label="观测">放行</td><td data-label="结果"><b class="good">符合预期</b></td></tr><tr data-status="exposure"><td data-label="事件"><code>ev-018</code></td><td data-label="控制项">最小权限</td><td data-label="主体"><code>sim-yew</code><span>reviewer / lab</span></td><td data-label="资产">权重分片<span>#0 · 未审批</span></td><td data-label="预期">拒绝</td><td data-label="观测">放行</td><td data-label="结果"><b class="bad">越权放行</b></td></tr></tbody></table>
+  <div class="empty" id="empty" hidden>没有匹配项，请调整筛选条件。</div>
+</section>
+<footer>本轮共拒绝 4 次访问。符合预期包括正确放行和正确拒绝。　全部结果来自合成事件，未访问任何模型。</footer></main>
+<script>
+const panel = document.querySelector('.tools');
+if (panel) {
+  const rows = [...document.querySelectorAll('tr[data-status]')];
+  const search = panel.querySelector('input');
+  const filters = panel.querySelectorAll('button');
+  const counter = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  function update() {
+    const active = panel.querySelector('[aria-pressed=true]').dataset.filter;
+    const term = search.value.toLowerCase().trim();
+    let total = 0;
+    for (const row of rows) {
+      row.hidden = (active && row.dataset.status !== active) ||
+                   !row.textContent.toLowerCase().includes(term);
+      if (!row.hidden) total++;
+    }
+    empty.hidden = total > 0;
+    counter.textContent = total + ' / ' + rows.length;
+  }
+  filters.forEach(button => button.addEventListener('click', () => {
+    filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    update();
+  }));
+  search.addEventListener('input', update);
+  panel.hidden = false;
+}
+</script></body></html>
