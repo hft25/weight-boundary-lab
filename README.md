@@ -4,15 +4,33 @@
 
 一个人能审阅模型代码，是否也能接触模型参数？我用 18 条人工标注的合成请求，把这个问题转成可以逐条核验的授权测试。用同一批请求比较 8 种控制组合，查出放行过宽和误伤正常业务的地方。
 
-![红方控制组合与案例表](docs/preview.png)
+[打开在线实验室](https://hft25.github.io/weight-boundary-lab/) · [只开启审批](https://hft25.github.io/weight-boundary-lab/#p=1) · [全部加固](https://hft25.github.io/weight-boundary-lab/#p=7) · [离线报告预览](docs/preview.png)
+
+![红方授权边界实验室](docs/portal.png)
+
+## 在线比较两类证据
+
+先切换“权重审批”和“区域隔离”。两者在 18 个案例中都剩 4 次越权，但在 108 组边界检查中分别剩 14 次和 8 次。选择“按到期边界”，核对到期前、恰好到期、到期后的结果。点击“到蓝方复测当前组合”可带着同一配置继续复核。
+
+| 控制组合 | 案例越权 / 18 | 边界越权 / 108 |
+|---|---:|---:|
+| 初始 | 7 | 20 |
+| 仅最小权限 / 仅隔离 | 4 | 8 |
+| 仅审批 | 4 | 14 |
+| 最小权限与隔离 | 2 | 2 |
+| 最小权限与审批 | 2 | 4 |
+| 隔离与审批 | 2 | 5 |
+| 全部启用 | 0 | 0 |
+
+[边界检查器](coverage_grid.py) 将 3 种角色、3 类资产、2 个区域、2 种审批状态和 3 个到期时点相乘，对照独立列举的 4 个应放行元组。网格是有限枚举，不能用它估算实际访问分布。只有 18 条时序事件参与蓝方重放，避免把边界检查误当作真实时间序列。
 
 ## 先试一次
 
 从仓库根目录运行。也可以直接下载 [离线交互报告](docs/demo.html)，用浏览器打开，筛选“越权放行”或搜索 `ev-010`。
 
 ```sh
-python -B lab.py --matrix --html red.html --events before.json
-python -B lab.py --policy hardened --fail-on-gap --events after.json
+python -B lab.py --matrix --coverage --html red.html --events before.json
+python -B lab.py --policy hardened --coverage --fail-on-gap --events after.json
 python -B -m unittest discover -v
 ```
 
@@ -39,6 +57,7 @@ python -B -m unittest discover -v
 | `--policy hardened` | 启用三项控制 |
 | `--enforce isolation approval` | 自选要增加的控制，另一个可选项为 `least_privilege`，与 `--policy` 互斥 |
 | `--matrix` | 增加 8 组对照，当前选择仍决定输出的事件和退出码 |
+| `--coverage` | 检查当前控制组合的 108 个元组，输出资产、角色与到期边界分组。与 `--fail-on-gap` 一起使用时，网格里的误拒或越权也会导致退出 1 |
 | `--fail-on-gap` | 存在越权放行或合法误拒时退出 1。正常完成为 0，参数或写入错误为 2 |
 
 每行案例输出预期、观测、控制项和分类。验收要求如下，基于本仓库固定的 18 个案例。
@@ -50,7 +69,11 @@ python -B -m unittest discover -v
 | 任两项 | 2 | 0 | 16 |
 | 三项同时生效 | 0 | 0 | 18 |
 
-初始策略下 5 个越权放行涉及虚构权重，2 个涉及代码。加固后 7 个合法请求仍可用，11 个应拒请求均被拒绝。这个结果只衡量案例集中的决策一致性，不能据此计算真实系统泄露概率。完整验收还包括 [14 项测试](test_lab.py)，其中展示层测试见 [test_view.py](test_view.py)。
+初始策略下 5 个越权放行涉及虚构权重，2 个涉及代码。加固后 7 个合法请求仍可用，11 个应拒请求均被拒绝。22 项自动化测试覆盖 [策略](test_lab.py)、[边界检查](test_grid.py)、[静态报告](test_view.py) 和 [站点数据一致性](test_portal.py)。
+
+## 站点维护
+
+GitHub Pages 从 main 的 docs 目录发布。页面在浏览器内切换 Python 预计算的 8 组结果。链接片段只包含 0–7 的方案号，最小权限、隔离、审批分别取 4、2、1 相加。页面不接受外部文件。编辑合成案例或规则后运行 `python -B build_site.py` 刷新站点数据，再运行 `python -B build_site.py --check` 和完整测试，检查生成差异后提交。站点和离线报告都可在本地直接打开。
 
 ## 交给蓝方
 

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Weight Boundary Lab · 授权边界实验室</title>
+<link rel="stylesheet" href="app.css">
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body class="red">
+<header><div class="wrap">
+<nav><div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 11V3h8m12 0h8v8m0 10v8h-8m-12 0H2v-8M16 7l9 9-9 9-9-9z"/></svg>
+Weight Boundary Lab</div>
+<div class="controls"><a href="demo.html">静态报告</a><a href="https://github.com/hft25/weight-boundary-lab">GitHub ↗</a></div></nav>
+<div class="title"><div><small>RED TEAM  /  01　 ·　 SYNTHETIC LAB</small>
+<h1>模型资产授权实验室</h1>
+<p>切换三项控制，比较越权放行和合法误拒，再交给蓝方独立复核。</p></div>
+<a id="peer" href="https://hft25.github.io/weight-sentinel/">到蓝方复测当前组合　→</a></div></div></header>
+<main class="wrap">
+<noscript>请启用 JavaScript 进行交互，或阅读<a href="demo.html">静态报告</a>。</noscript>
+<div class="layout">
+<section class="box pad"><div class="split"><h2>授权控制</h2><small id="ident">LAB 01</small></div>
+<label class="toggle"><div><span>角色最小权限</span><p class="note">审阅、运行与发布角色分别授权</p></div><input type="checkbox" value="4" aria-label="角色最小权限"></label>
+<label class="toggle"><div><span>区域隔离</span><p class="note">区分实验区与受控区域</p></div><input type="checkbox" value="2" aria-label="区域隔离"></label>
+<label class="toggle"><div><span>权重审批</span><p class="note">核对权重访问是否已获批准</p></div><input type="checkbox" value="1" aria-label="权重审批"></label>
+<div class="presets"><button id="reset">初始策略</button><button id="full" class="primary">全部启用</button></div>
+<p class="hint">始终拒绝到期授权和诱饵请求。</p>
+</section>
+<section class="box"><div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="pad"><div class="split"><h2>108 组边界检查</h2>
+<select aria-label="分组方式" id="group"><option value="by_asset">按资产</option><option value="by_role">按角色</option><option value="by_expiry">按到期边界</option></select></div>
+<div id="chart"></div><p class="hint" id="insight"></p></div></section>
+</div>
+<section class="sheet box">
+<div class="split"><h2 id="subhead">案例明细</h2>
+<div class="controls"><output id="count"></output><button id="save">↓　导出合成事件 JSON</button></div></div>
+<div class="split"><div id="tabs" class="controls"></div><div class="controls"><input id="search" type="search" placeholder="搜索事件、主体或资产" aria-label="搜索事件、主体或资产"></div></div>
+<table><thead id="head"></thead><tbody id="rows"></tbody></table>
+<p class="empty" id="empty" hidden>此筛选条件下没有记录。</p>
+</section>
+<footer class="split"><p>预计算的合成演练 · 不接收上传，不连接模型，不执行真实处置。</p><a href="https://github.com/hft25/weight-boundary-lab/blob/main/SECURITY.md">安全与授权范围 ↗</a></footer>
+</main></body></html>

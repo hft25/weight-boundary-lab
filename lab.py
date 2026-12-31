@@ -106,7 +106,7 @@ def matrix() -> list[dict]:
     return rows
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--policy", choices=("baseline", "hardened"), default="baseline")
@@ -114,12 +114,19 @@ def main() -> int:
     parser.add_argument("--events", type=Path, help="write an unlabeled v1 event bundle")
     parser.add_argument("--html", type=Path, help="write an offline report")
     parser.add_argument("--matrix", action="store_true", help="include all eight control combinations")
+    parser.add_argument("--coverage", action="store_true", help="check 108 synthetic cells for this policy")
     parser.add_argument("--fail-on-gap", action="store_true", help="exit 1 for any failed case")
-    args = parser.parse_args()
-    guards = CONTROLS if args.policy == "hardened" else args.enforce or ()
-    report, bundle = evaluate(frozenset(guards))
+    args = parser.parse_args(argv)
+    guards = frozenset(CONTROLS if args.policy == "hardened" else args.enforce or ())
+    report, bundle = evaluate(guards)
+    failed = report["summary"]["passed"] != len(CASES)
     if args.matrix:
         report["matrix"] = matrix()
+    if args.coverage:
+        from coverage_grid import inspect_grid
+        coverage = inspect_grid(guards)
+        report["coverage"] = coverage
+        failed = failed or coverage["passed"] != coverage["total"]
     outputs = {}
     if args.events:
         outputs[args.events] = json.dumps(bundle, indent=2) + "\n"
@@ -137,7 +144,7 @@ def main() -> int:
         print(f"output error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2))
-    return int(args.fail_on_gap and report["summary"]["passed"] != len(CASES))
+    return int(args.fail_on_gap and failed)
 
 
 if __name__ == "__main__":

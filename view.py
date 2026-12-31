@@ -214,6 +214,20 @@ def _matrix(report: dict) -> str:
             f'<div class="matrix">{"".join(tiles)}</div></section>')
 
 
+def _grid(report: dict) -> str:
+    grid = report.get("coverage")
+    if not grid:
+        return ""
+    tiles = []
+    for key, group in grid["by_asset"].items():
+        tiles.append(f'<article>{_e(_ASSETS[key])}'
+                     f'<span>越权 {_e(group["exposures"])} · 误拒 {_e(group["blocked_valid"])}'
+                     f' · 共 {_e(group["total"])} 组</span></article>')
+    return (f'<section class="sheet"><div class="line"><h2>当前策略的独立边界检查</h2>'
+            f'<span>通过 {_e(grid["passed"])} / {_e(grid["total"])} 组</span></div>'
+            f'<div class="matrix">{"".join(tiles)}</div></section>')
+
+
 def render(report: dict) -> str:
     """Return a static report with optional in-browser filtering."""
     metrics, badge, note = _overview(report)
@@ -233,7 +247,7 @@ def render(report: dict) -> str:
 <section><div><small>{_TEAM} · 离线演练</small><h1>{_HERO}</h1><p>{_DESC}</p></div>
 <aside>{_e(badge)}</aside></section></div></header>
 <main><section class="metrics" aria-label="演练汇总">{cards}</section>
-{_matrix(report)}
+{_matrix(report)}{_grid(report)}
 {_sheet(report[_ITEMS])}
 <footer>{_e(note)}　全部结果来自合成事件，未访问任何模型。</footer></main>
 <script>{_JS}</script></body></html>"""
